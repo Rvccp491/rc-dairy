@@ -1,0 +1,81 @@
+import React from "react";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+
+import Sidebar from "./components/Sidebar";
+import Header from "./components/Header";
+
+import Dashboard from "./pages/Dashboard";
+import Orders from "./pages/Orders";
+import AdminLogin from "./pages/AdminLogin";
+
+import "./App.css";
+
+
+function App() {
+
+    return (
+
+        <BrowserRouter>
+
+            <Routes>
+
+                {/* ================= MAIN APPLICATION ================= */}
+
+                <Route
+                    path="/*"
+                    element={
+                        <div className="app">
+
+                            <Sidebar />
+
+                            <div className="main-content">
+
+                                <Header />
+
+                                <main>
+                                    <Routes>
+
+                                        <Route
+                                            path="/"
+                                            element={
+                                                <Navigate
+                                                    to="/dashboard"
+                                                    replace
+                                                />
+                                            }
+                                        />
+
+                                        <Route
+                                            path="/dashboard"
+                                            element={<Dashboard />}
+                                        />
+
+                                        <Route
+                                            path="/orders"
+                                            element={<Orders />}
+                                        />
+
+                                    </Routes>
+                                </main>
+
+                            </div>
+
+                        </div>
+                    }
+                />
+
+
+                {/* ================= ADMIN LOGIN ================= */}
+
+                <Route
+                    path="/admin-login"
+                    element={<AdminLogin />}
+                />
+
+            </Routes>
+
+        </BrowserRouter>
+    );
+}
+
+export default App;
