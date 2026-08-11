@@ -14,42 +14,24 @@ pipeline {
             steps {
                 sh 'pwd'
                 sh 'ls -la'
+                sh 'docker --version'
+                sh 'docker compose version'
             }
         }
 
-        stage('Install Backend Dependencies') {
-            steps {
-                dir('backend') {
-                    sh 'npm install'
-                }
-            }
-        }
-
-        stage('Install Frontend Dependencies') {
-            steps {
-                dir('frontend') {
-                    sh 'npm install'
-                }
-            }
-        }
-
-        stage('Build Frontend') {
-            steps {
-                dir('frontend') {
-                    sh 'npm run build'
-                }
-            }
-        }
-
-        stage('Docker Compose Build') {
+        stage('Build Docker Images') {
             steps {
                 sh 'docker compose build'
             }
         }
 
-        stage('Stop Old Containers') {
+        stage('Stop Existing Containers') {
             steps {
-                sh 'docker compose down'
+                sh '''
+                    docker rm -f rc-dairy-frontend || true
+                    docker rm -f rc-dairy-backend || true
+                    docker rm -f rc-dairy-postgres || true
+                '''
             }
         }
 
@@ -59,8 +41,15 @@ pipeline {
             }
         }
 
+        stage('Wait for Services') {
+            steps {
+                sh 'sleep 15'
+            }
+        }
+
         stage('Verify Deployment') {
             steps {
+                sh 'docker compose ps'
                 sh 'docker ps'
             }
         }
