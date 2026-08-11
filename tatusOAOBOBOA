@@ -1,0 +1,102 @@
+[1mdiff --git a/backend/src/db.js b/backend/src/db.js[m
+[1mindex 7b16d16..695f6ec 100644[m
+[1m--- a/backend/src/db.js[m
+[1m+++ b/backend/src/db.js[m
+[36m@@ -1,19 +1,20 @@[m
+ const { Pool } = require("pg");[m
+ [m
+ const pool = new Pool({[m
+[31m-    host: "localhost",[m
+[31m-    port: 5432,[m
+[31m-    database: "rc_dairy",[m
+[31m-    user: "postgres",[m
+[31m-    password: "postgres"[m
+[32m+[m[32m    host: process.env.DB_HOST || "localhost",[m
+[32m+[m[32m    port: process.env.DB_PORT || 5432,[m
+[32m+[m[32m    database: process.env.DB_NAME || "rc_dairy",[m
+[32m+[m[32m    user: process.env.DB_USER || "postgres",[m
+[32m+[m[32m    password: process.env.DB_PASSWORD || "postgres"[m
+ });[m
+ [m
+ pool.connect()[m
+[31m-    .then(() => {[m
+[32m+[m[32m    .then((client) => {[m
+         console.log("PostgreSQL connected successfully");[m
+[32m+[m[32m        client.release();[m
+     })[m
+     .catch((error) => {[m
+[31m-        console.error("PostgreSQL connection failed:", error);[m
+[32m+[m[32m        console.error("PostgreSQL connection failed:", error.message);[m
+     });[m
+ [m
+[31m-module.exports = pool;[m
+\ No newline at end of file[m
+[32m+[m[32mmodule.exports = pool;[m
+[1mdiff --git a/docker-compose.yml b/docker-compose.yml[m
+[1mindex 72afdd8..0031cf3 100644[m
+[1m--- a/docker-compose.yml[m
+[1m+++ b/docker-compose.yml[m
+[36m@@ -17,5 +17,61 @@[m [mservices:[m
+       - postgres_data:/var/lib/postgresql/data[m
+       - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql[m
+ [m
+[32m+[m[32m    healthcheck:[m
+[32m+[m[32m      test: ["CMD-SHELL", "pg_isready -U postgres -d rc_dairy"][m
+[32m+[m[32m      interval: 5s[m
+[32m+[m[32m      timeout: 5s[m
+[32m+[m[32m      retries: 10[m
+[32m+[m[32m      start_period: 10s[m
+[32m+[m
+[32m+[m[32m    networks:[m
+[32m+[m[32m      - rc-dairy-network[m
+[32m+[m
+[32m+[m
+[32m+[m[32m  backend:[m
+[32m+[m[32m    build:[m
+[32m+[m[32m      context: ./backend[m
+[32m+[m
+[32m+[m[32m    container_name: rc-dairy-backend[m
+[32m+[m[32m    restart: always[m
+[32m+[m
+[32m+[m[32m    environment:[m
+[32m+[m[32m      DB_HOST: postgres[m
+[32m+[m[32m      DB_PORT: 5432[m
+[32m+[m[32m      DB_NAME: rc_dairy[m
+[32m+[m[32m      DB_USER: postgres[m
+[32m+[m[32m      DB_PASSWORD: postgres[m
+[32m+[m
+[32m+[m[32m    ports:[m
+[32m+[m[32m      - "5000:5000"[m
+[32m+[m
+[32m+[m[32m    depends_on:[m
+[32m+[m[32m      postgres:[m
+[32m+[m[32m        condition: service_healthy[m
+[32m+[m
+[32m+[m[32m    networks:[m
+[32m+[m[32m      - rc-dairy-network[m
+[32m+[m
+[32m+[m
+[32m+[m[32m  frontend:[m
+[32m+[m[32m    build:[m
+[32m+[m[32m      context: ./frontend[m
+[32m+[m
+[32m+[m[32m    container_name: rc-dairy-frontend[m
+[32m+[m[32m    restart: always[m
+[32m+[m
+[32m+[m[32m    ports:[m
+[32m+[m[32m      - "80:80"[m
+[32m+[m
+[32m+[m[32m    depends_on:[m
+[32m+[m[32m      - backend[m
+[32m+[m
+[32m+[m[32m    networks:[m
+[32m+[m[32m      - rc-dairy-network[m
+[32m+[m
+[32m+[m
+[32m+[m[32mnetworks:[m
+[32m+[m[32m  rc-dairy-network:[m
+[32m+[m
+ volumes:[m
+[31m-  postgres_data:[m
+\ No newline at end of file[m
+[32m+[m[32m  postgres_data:[m

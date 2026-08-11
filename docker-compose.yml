@@ -17,5 +17,61 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
 
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d rc_dairy"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+    networks:
+      - rc-dairy-network
+
+
+  backend:
+    build:
+      context: ./backend
+
+    container_name: rc-dairy-backend
+    restart: always
+
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: rc_dairy
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+
+    ports:
+      - "5000:5000"
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    networks:
+      - rc-dairy-network
+
+
+  frontend:
+    build:
+      context: ./frontend
+
+    container_name: rc-dairy-frontend
+    restart: always
+
+    ports:
+      - "80:80"
+
+    depends_on:
+      - backend
+
+    networks:
+      - rc-dairy-network
+
+
+networks:
+  rc-dairy-network:
+
 volumes:
   postgres_data:
