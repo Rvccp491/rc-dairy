@@ -23,7 +23,7 @@ function AdminLogin() {
 
         try {
             const response = await fetch(
-                "http://13.200.16.251:5000/api/admin/login",
+                "/api/admin/login",
                 {
                     method: "POST",
                     headers: {
