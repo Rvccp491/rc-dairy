@@ -81,7 +81,7 @@ function Dashboard() {
                                 <span>Apr</span>
                                 <span>May</span>
                                 <span>Jun</span>
-                                <span>Jul</span>
+                                <span>Aug</span>
                             </div>
 
                         </div>
